@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test Page - Audio Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .test-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #667eea50;
+        }
+
+        .test-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .method-badge {
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .method-get { background: #28a745; }
+        .method-post { background: #007bff; }
+        .method-patch { background: #ffc107; color: #333; }
+        .method-delete { background: #dc3545; }
+
+        .test-button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .test-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result-box {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .result-box pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 0.85rem;
+            color: #333;
+        }
+
+        .success { border-left-color: #28a745; }
+        .error { border-left-color: #dc3545; }
+
+        .form-group {
+            margin: 10px 0;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .status-success { background: #28a745; }
+        .status-error { background: #dc3545; }
+        .status-pending { background: #ffc107; }
+
+        .summary {
+            background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .summary h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 API Test Dashboard</h1>
+        
+        <div class="summary">
+            <h2>Test Summary</h2>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalTests">9</div>
+                    <div class="stat-label">Total Endpoints</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="passedTests">0</div>
+                    <div class="stat-label">Tested Successfully</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="failedTests">0</div>
+                    <div class="stat-label">Failed</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-grid">
+            <!-- Test 1: GET /api/users/ -->
+            <div class="test-card">
+                <h3>
+                    <span class="status-indicator" id="status-1"></span>
+                    <span class="method-badge method-get">GET</span>
+                    List All Users
+                </h3>
+                <p><code>/api/users/</code></p>
+                <button class="test-button" onclick="testGetUsers()">Run Test</button>
+                <div id="result-1" class="result-box" style="display:none;"></div>
+            </div>
+
+            <!-- Test 2: POST /api/users/ -->
+            <div class="test-card">
+                <h3>
+                    <span class="status-indicator" id="status-2"></span>
+                    <span class="method-badge method-post">POST</span>
+                    Create User
+                </h3>
+                <p><code>/api/users/</code></p>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="create_username" value="testuser_123" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="create_email" value="test@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" id="create_first_name" value="Test" required>
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" id="create_last_name" value="User" required>
+                </div>
+                <button class="test-button" onclick="testCreateUser()">Run Test</button>
+                <div id="result-2" class="result-box" style="display:none;"></div>
+            </div>
+
+            <!-- Test 3: GET /api/users/{id}/ -->
+            <div class="test-card">
+                <h3>
+                    <span class="status-indicator" id="status-3"></span>
+                    <span class="method-badge method-get">GET</span>
+                    Get User Details
+                </h3>
+                <p><code>/api/users/{id}/</code></p>
+                <div class="form-group">
+                    <label>User ID</label>
+                    <input type="number" id="get_user_id" placeholder="Enter user ID" required>
+                </div>
+                <button class="test-button" onclick="testGetUser()">Run Test</button>
+                <div id="result-3" class="result-box" style="display:none;"></div>
+            </div>
+
+            <!-- Test 4: PATCH /api/users/{id}/ -->
+            <div class="test-card">
+                <h3>
+                    <span class="status-indicator" id="status-4"></span>
+                    <span class="method-badge method-patch">PATCH</span>
+                    Update User
+                </h3>
+                <p><code>/api/users/{id}/</code></p>
+                <div class="form-group">
+                    <label>User ID</label>
+                    <input type="number" id="update_user_id" placeholder="Enter user ID" required>
+                </div>
+                <div class="form-group">
+                    <label>New Bio</label>
+                    <textarea id="update_bio" rows="2" placeholder="Updated bio text"></textarea>
+                </div>
+                <button class="test-button" onclick="testUpdateUser()">Run Test</button>
+                <div id="result-4" class="result-box" style="display:none;"></div>
+            </div>
+
+            <!-- Test 5: DELETE /api/users/{id}/ -->
+            <div class="test-card">
+                <h3>
+                    <span class="status-indicator" id="status-5"></span>
+                    <span class="method-badge method-delete">DELETE</span>
+                    Delete User
+                </h3>
+                <p><code>/api/users/{id}/</code></p>
+                <div class="form-group">
+                    <label>User ID</label>
+                    <input type="number" id="delete_user_id" placeholder="Enter user ID" required>
+                </div>
+                <button class="test-button" onclick="testDeleteUser()">Run Test</button>
+                <div id="result-5" class="result-box" style="display:none;"></div>
+            </div>
+
+            <!-- Test 6: GET /api/audio-files/ -->
+            <div class="test-card">
+                <h3>
+                    <span class="status-indicator" id="status-6"></span>
+                    <span class="method-badge method-get">GET</span>
+                    List Audio Files
+                </h3>
+                <p><code>/api/audio-files/</code></p>
+                <button class="test-button" onclick="testGetAudioFiles()">Run Test</button>
+                <div id="result-6" class="result-box" style="display:none;"></div>
+            </div>
+
+            <!-- Test 7: POST /api/audio-files/ -->
+            <div class="test-card">
+                <h3>
+                    <span class="status-indicator" id="status-7"></span>
+                    <span class="method-badge method-post">POST</span>
+                    Upload Audio File
+                </h3>
+                <p><code>/api/audio-files/</code></p>
+                <div class="form-group">
+                    <label>User ID</label>
+                    <input type="number" id="upload_user_id" placeholder="Enter user ID" required>
+                </div>
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="upload_title" value="Test Audio" required>
+                </div>
+                <div class="form-group">
+                    <label>Audio File</label>
+                    <input type="file" id="upload_file" accept="audio/*" required>
+                </div>
+                <button class="test-button" onclick="testUploadAudio()">Run Test</button>
+                <div id="result-7" class="result-box" style="display:none;"></div>
+            </div>
+
+            <!-- Test 8: PATCH /api/audio-files/{id}/ -->
+            <div class="test-card">
+                <h3>
+                    <span class="status-indicator" id="status-8"></span>
+                    <span class="method-badge method-patch">PATCH</span>
+                    Update Audio File
+                </h3>
+                <p><code>/api/audio-files/{id}/</code></p>
+                <div class="form-group">
+                    <label>Audio ID</label>
+                    <input type="number" id="update_audio_id" placeholder="Enter audio ID" required>
+                </div>
+                <div class="form-group">
+                    <label>New Title</label>
+                    <input type="text" id="update_audio_title" placeholder="Updated title">
+                </div>
+                <button class="test-button" onclick="testUpdateAudio()">Run Test</button>
+                <div id="result-8" class="result-box" style="display:none;"></div>
+            </div>
+
+            <!-- Test 9: DELETE /api/audio-files/{id}/ -->
+            <div class="test-card">
+                <h3>
+                    <span class="status-indicator" id="status-9"></span>
+                    <span class="method-badge method-delete">DELETE</span>
+                    Delete Audio File
+                </h3>
+                <p><code>/api/audio-files/{id}/</code></p>
+                <div class="form-group">
+                    <label>Audio ID</label>
+                    <input type="number" id="delete_audio_id" placeholder="Enter audio ID" required>
+                </div>
+                <button class="test-button" onclick="testDeleteAudio()">Run Test</button>
+                <div id="result-9" class="result-box" style="display:none;"></div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="/" style="color: #667eea; text-decoration: none; font-weight: 600;">← Back to Application</a>
+        </div>
+    </div>
+
+    <script>
+        let passedTests = 0;
+        let failedTests = 0;
+
+        function updateStats() {
+            document.getElementById('passedTests').textContent = passedTests;
+            document.getElementById('failedTests').textContent = failedTests;
+        }
+
+        function showResult(testId, success, data) {
+            const resultDiv = document.getElementById(`result-${testId}`);
+            const statusDot = document.getElementById(`status-${testId}`);
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = `result-box ${success ? 'success' : 'error'}`;
+            resultDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            
+            statusDot.className = `status-indicator ${success ? 'status-success' : 'status-error'}`;
+            
+            if (success) {
+                passedTests++;
+            } else {
+                failedTests++;
+            }
+            updateStats();
+        }
+
+        async function testGetUsers() {
+            try {
+                const response = await fetch('/api/users/');
+                const data = await response.json();
+                showResult(1, response.ok, { status: response.status, data });
+            } catch (error) {
+                showResult(1, false, { error: error.message });
+            }
+        }
+
+        async function testCreateUser() {
+            try {
+                const userData = {
+                    username: document.getElementById('create_username').value,
+                    email: document.getElementById('create_email').value,
+                    first_name: document.getElementById('create_first_name').value,
+                    last_name: document.getElementById('create_last_name').value
+                };
+                
+                const response = await fetch('/api/users/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+                const data = await response.json();
+                showResult(2, response.ok, { status: response.status, data });
+                
+                if (response.ok) {
+                    // Auto-fill IDs for other tests
+                    document.getElementById('get_user_id').value = data.id;
+                    document.getElementById('update_user_id').value = data.id;
+                    document.getElementById('upload_user_id').value = data.id;
+                }
+            } catch (error) {
+                showResult(2, false, { error: error.message });
+            }
+        }
+
+        async function testGetUser() {
+            const userId = document.getElementById('get_user_id').value;
+            if (!userId) {
+                alert('Please enter a user ID');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/users/${userId}/`);
+                const data = await response.json();
+                showResult(3, response.ok, { status: response.status, data });
+            } catch (error) {
+                showResult(3, false, { error: error.message });
+            }
+        }
+
+        async function testUpdateUser() {
+            const userId = document.getElementById('update_user_id').value;
+            const bio = document.getElementById('update_bio').value;
+            
+            if (!userId) {
+                alert('Please enter a user ID');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/users/${userId}/`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ bio })
+                });
+                const data = await response.json();
+                showResult(4, response.ok, { status: response.status, data });
+            } catch (error) {
+                showResult(4, false, { error: error.message });
+            }
+        }
+
+        async function testDeleteUser() {
+            const userId = document.getElementById('delete_user_id').value;
+            
+            if (!userId) {
+                alert('Please enter a user ID');
+                return;
+            }
+            
+            if (!confirm(`Delete user ${userId}?`)) return;
+            
+            try {
+                const response = await fetch(`/api/users/${userId}/`, {
+                    method: 'DELETE'
+                });
+                showResult(5, response.ok, { status: response.status, message: 'User deleted' });
+            } catch (error) {
+                showResult(5, false, { error: error.message });
+            }
+        }
+
+        async function testGetAudioFiles() {
+            try {
+                const response = await fetch('/api/audio-files/');
+                const data = await response.json();
+                showResult(6, response.ok, { status: response.status, data });
+            } catch (error) {
+                showResult(6, false, { error: error.message });
+            }
+        }
+
+        async function testUploadAudio() {
+            const userId = document.getElementById('upload_user_id').value;
+            const title = document.getElementById('upload_title').value;
+            const file = document.getElementById('upload_file').files[0];
+            
+            if (!userId || !title || !file) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            try {
+                const formData = new FormData();
+                formData.append('user', userId);
+                formData.append('title', title);
+                formData.append('audio_file', file);
+                
+                const response = await fetch('/api/audio-files/', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                showResult(7, response.ok, { status: response.status, data });
+                
+                if (response.ok) {
+                    // Auto-fill audio IDs for other tests
+                    document.getElementById('update_audio_id').value = data.id;
+                }
+            } catch (error) {
+                showResult(7, false, { error: error.message });
+            }
+        }
+
+        async function testUpdateAudio() {
+            const audioId = document.getElementById('update_audio_id').value;
+            const title = document.getElementById('update_audio_title').value;
+            
+            if (!audioId || !title) {
+                alert('Please enter audio ID and new title');
+                return;
+            }
+            
+            try {
+                const formData = new FormData();
+                formData.append('title', title);
+                
+                const response = await fetch(`/api/audio-files/${audioId}/`, {
+                    method: 'PATCH',
+                    body: formData
+                });
+                const data = await response.json();
+                showResult(8, response.ok, { status: response.status, data });
+            } catch (error) {
+                showResult(8, false, { error: error.message });
+            }
+        }
+
+        async function testDeleteAudio() {
+            const audioId = document.getElementById('delete_audio_id').value;
+            
+            if (!audioId) {
+                alert('Please enter an audio ID');
+                return;
+            }
+            
+            if (!confirm(`Delete audio file ${audioId}?`)) return;
+            
+            try {
+                const response = await fetch(`/api/audio-files/${audioId}/`, {
+                    method: 'DELETE'
+                });
+                showResult(9, response.ok, { status: response.status, message: 'Audio deleted' });
+            } catch (error) {
+                showResult(9, false, { error: error.message });
+            }
+        }
+    </script>
+</body>
+</html>
